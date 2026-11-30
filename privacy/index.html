@@ -4,84 +4,132 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CalenFold プライバシーポリシー / Privacy Policy</title>
-<link rel="stylesheet" href="../style.css">
+<meta name="description" content="CalenFold は利用者の情報を集めません。CalenFold does not collect any information about you.">
+<meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181715" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  var lang = location.hash === "#en" ? "en" : saved || ((navigator.language || "").toLowerCase().indexOf("ja") === 0 ? "ja" : "en");
+  document.documentElement.lang = lang;
+})();
+</script>
 </head>
 <body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/images/icon.png" alt="">CalenFold</a>
+    <button class="lang" type="button" id="lang"><span class="ja">English</span><span class="en">日本語</span></button>
+  </div>
+</header>
+
 <main>
-<nav><a href="/">CalenFold</a><a href="/support/">サポート</a><a href="#en">English</a></nav>
+  <div class="page-head">
+    <div class="wrap">
+      <div class="page-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <h1><span class="ja">プライバシーポリシー</span><span class="en">Privacy Policy</span></h1>
+      <p class="sub"><span class="ja">CalenFold は、利用者の情報を集めません。</span><span class="en">CalenFold does not collect any information about you.</span></p>
+    </div>
+  </div>
 
-<h1>プライバシーポリシー</h1>
-<p class="sub">CalenFold / 2026年11月26日</p>
+  <div class="wrap ja">
+    <div class="card">
+      <h2><span class="dot green"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/></svg></span>はじめに</h2>
+      <p>アカウント登録、広告、分析ツール、トラッキングはありません。</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot pink"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>カレンダーの予定とリマインダー</h2>
+      <p>予定の表示、追加、編集、削除は、iPhone の中で iOS のカレンダーの仕組み (EventKit) を通して行います。設定でリマインダーをオンにしたときは、期日のあるリマインダーの表示と、完了にする操作も同じ仕組みで行います。予定やリマインダーが CalenFold から外部に送られることはありません。iCloud や Google などとの同期は、iPhone に設定したアカウントによって iOS が行います。</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot blue"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 18h4"/></svg></span>iPhone の中に保存するもの</h2>
+      <ul>
+        <li>設定、テンプレート、天気ウィジェットの都市</li>
+        <li>ウィジェットの背景に選んだ写真 (縮小したもの)。写真は選んだ1枚だけを読み込みます。</li>
+      </ul>
+      <p>これらは CalenFold とそのウィジェットだけが使う領域に保存し、外部には送りません。アプリを削除すると消えます。設定の「バックアップ」で書き出したファイルは、利用者が選んだ場所に保存され、CalenFold が外部に送ることはありません。</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot yellow"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>通知とバッジ</h2>
+      <p>まとめ通知とアプリのバッジは、iPhone の中で用意するローカル通知です。サーバーは使いません。</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot green"><svg viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 8.5 4.3 4.3 0 0 1 17 17z"/></svg></span>通信</h2>
+      <p>CalenFold が通信するのは、次の場合だけです。予定やその他の情報を送ることはありません。</p>
+      <ul>
+        <li>天気ウィジェット: 設定で都市を選んだときだけ、その都市のおおよその位置 (約1kmに丸めた緯度と経度) をノルウェー気象局 (MET Norway, api.met.no) に送り、天気予報を受け取ります。現在地は使いません。</li>
+        <li>都市の検索: 設定で入力した都市名を、Apple の地図サービス (MapKit) に送って候補を探します。</li>
+      </ul>
+      <p>このほか、設定の「サポート」などのリンクや、予定のメモにあるリンクをタップしたときだけ、Safari などでそのページを開きます。</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot pink"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></span>お問い合わせ</h2>
+      <a class="mail" href="mailto:support@calenfold.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>support@calenfold.com</a>
+      <p class="note">内容を変えるときは、このページを更新します。</p>
+    </div>
+    <p class="updated">2026年11月30日 更新</p>
+  </div>
 
-<p>CalenFold は、利用者の情報を集めません。アカウント登録、広告、分析ツール、トラッキングはありません。</p>
-
-<h2>カレンダーの予定</h2>
-<p>予定の表示、追加、編集、削除は、iPhone の中で iOS のカレンダーの仕組み (EventKit) を通して行います。予定が CalenFold から外部に送られることはありません。iCloud や Google などとの同期は、iPhone に設定したアカウントによって iOS が行います。</p>
-
-<h2>iPhone の中に保存するもの</h2>
-<ul>
-<li>設定、テンプレート、天気ウィジェットの都市</li>
-<li>ウィジェットの背景に選んだ写真 (縮小したもの)。写真は選んだ1枚だけを読み込みます。</li>
-</ul>
-<p>これらは CalenFold とそのウィジェットだけが使う領域に保存し、外部には送りません。アプリを削除すると消えます。設定の「バックアップ」で書き出したファイルは、利用者が選んだ場所に保存され、CalenFold が外部に送ることはありません。</p>
-
-<h2>通知とバッジ</h2>
-<p>まとめ通知とアプリのバッジは、iPhone の中で用意するローカル通知です。サーバーは使いません。</p>
-
-<h2>通信</h2>
-<p>CalenFold が通信するのは、次の場合だけです。予定やその他の情報を送ることはありません。</p>
-<ul>
-<li>天気ウィジェット: 設定で都市を選んだときだけ、その都市のおおよその位置 (約1kmに丸めた緯度と経度) をノルウェー気象局 (MET Norway, api.met.no) に送り、天気予報を受け取ります。現在地は使いません。</li>
-<li>都市の検索: 設定で入力した都市名を、Apple の地図サービス (MapKit) に送って候補を探します。</li>
-</ul>
-<p>このほか、設定の「サポート」などのリンクや、予定のメモにあるリンクをタップしたときだけ、Safari などでそのページを開きます。</p>
-
-<h2>お問い合わせ</h2>
-<p><a href="mailto:support@calenfold.com">support@calenfold.com</a></p>
-
-<h2>改定</h2>
-<p>内容を変えるときは、このページを更新します。</p>
-
-<section class="lang" id="en" lang="en">
-<h1>Privacy Policy</h1>
-<p class="sub">CalenFold / November 26, 2026</p>
-
-<p>CalenFold does not collect any information about you. There are no accounts, ads, analytics or tracking.</p>
-
-<h2>Calendar events</h2>
-<p>Events are shown, added, edited and deleted on your iPhone through iOS's calendar framework (EventKit). CalenFold never sends them anywhere. Syncing with iCloud, Google and others is done by iOS through the accounts set up on your iPhone.</p>
-
-<h2>What is stored on your iPhone</h2>
-<ul>
-<li>Settings, templates and the city for the weather widget</li>
-<li>The photo you choose as the widget background, scaled down. Only that one photo is read.</li>
-</ul>
-<p>They are kept in storage used only by CalenFold and its widget, never sent anywhere, and removed when you delete the app. A file made with Backup in Settings is saved where you choose; CalenFold never sends it anywhere.</p>
-
-<h2>Notifications and badge</h2>
-<p>Summary notifications and the app badge are local notifications prepared on your iPhone. No server is used.</p>
-
-<h2>Network</h2>
-<p>CalenFold connects to the internet only in these cases, and never sends your events or anything else about you.</p>
-<ul>
-<li>Weather widget: only after you choose a city in Settings, its approximate position (latitude and longitude rounded to about 1 km) is sent to the Norwegian Meteorological Institute (MET Norway, api.met.no) to get the forecast. Your current location is not used.</li>
-<li>City search: the city name you type in Settings is sent to Apple's map service (MapKit) to find matches.</li>
-</ul>
-<p>Otherwise, only when you tap a link, such as Support in Settings or a link in an event's notes, the page opens in Safari or another app.</p>
-
-<h2>Contact</h2>
-<p><a href="mailto:support@calenfold.com">support@calenfold.com</a></p>
-
-<h2>Changes</h2>
-<p>This page will be updated if anything changes.</p>
-</section>
+  <div class="wrap en" lang="en">
+    <div class="card">
+      <h2><span class="dot green"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/></svg></span>In short</h2>
+      <p>There are no accounts, ads, analytics or tracking.</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot pink"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>Calendar events and reminders</h2>
+      <p>Events are shown, added, edited and deleted on your iPhone through iOS's calendar framework (EventKit). If you turn on Reminders in Settings, reminders with a due date are shown and marked as completed the same way. CalenFold never sends your events or reminders anywhere. Syncing with iCloud, Google and others is done by iOS through the accounts set up on your iPhone.</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot blue"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 18h4"/></svg></span>What is stored on your iPhone</h2>
+      <ul>
+        <li>Settings, templates and the city for the weather widget</li>
+        <li>The photo you choose as the widget background, scaled down. Only that one photo is read.</li>
+      </ul>
+      <p>They are kept in storage used only by CalenFold and its widget, never sent anywhere, and removed when you delete the app. A file made with Backup in Settings is saved where you choose; CalenFold never sends it anywhere.</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot yellow"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>Notifications and badge</h2>
+      <p>Summary notifications and the app badge are local notifications prepared on your iPhone. No server is used.</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot green"><svg viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 8.5 4.3 4.3 0 0 1 17 17z"/></svg></span>Network</h2>
+      <p>CalenFold connects to the internet only in these cases, and never sends your events or anything else about you.</p>
+      <ul>
+        <li>Weather widget: only after you choose a city in Settings, its approximate position (latitude and longitude rounded to about 1 km) is sent to the Norwegian Meteorological Institute (MET Norway, api.met.no) to get the forecast. Your current location is not used.</li>
+        <li>City search: the city name you type in Settings is sent to Apple's map service (MapKit) to find matches.</li>
+      </ul>
+      <p>Otherwise, only when you tap a link, such as Support in Settings or a link in an event's notes, the page opens in Safari or another app.</p>
+    </div>
+    <div class="card">
+      <h2><span class="dot pink"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></span>Contact</h2>
+      <a class="mail" href="mailto:support@calenfold.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>support@calenfold.com</a>
+      <p class="note">This page will be updated if anything changes.</p>
+    </div>
+    <p class="updated">Updated November 30, 2026</p>
+  </div>
 </main>
+
 <footer>
-<a href="/">CalenFold</a>
-<a href="/support/">サポート / Support</a>
-<a href="/privacy/">プライバシーポリシー / Privacy Policy</a>
-<a href="https://x.com/calenfold">X</a>
-<div>&copy; 2026 CalenFold</div>
+  <div class="wrap">
+    <nav>
+      <a href="/">CalenFold</a>
+      <a href="/support/"><span class="ja">サポート</span><span class="en">Support</span></a>
+      <a href="/privacy/"><span class="ja">プライバシーポリシー</span><span class="en">Privacy Policy</span></a>
+    </nav>
+    <div>&copy; 2026 CalenFold</div>
+  </div>
 </footer>
+
+<script>
+document.getElementById("lang").addEventListener("click", function () {
+  var root = document.documentElement, next = root.lang === "ja" ? "en" : "ja";
+  root.lang = next;
+  try { localStorage.setItem("lang", next); } catch (e) {}
+});
+</script>
 </body>
 </html>

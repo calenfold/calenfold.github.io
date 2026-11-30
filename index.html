@@ -1,93 +1,449 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calenfold — Your calendar, unfolded</title>
-  <meta name="description" content="Calenfold — Your calendar, unfolded. 予定を重ねて、ひと目で。A simple, fast calendar app for iPhone. Coming soon to the App Store.">
-  <meta property="og:title" content="Calenfold — Your calendar, unfolded">
-  <meta property="og:description" content="予定を重ねて、ひと目で。A simple, fast calendar app for iPhone. Coming soon.">
+  <title>CalenFold - 見やすい月表示と、すばやい予定入力</title>
+  <meta name="description" content="CalenFold は、iPhone のカレンダーの予定を見やすく表示し、すばやく入力できるカレンダーアプリです。A calendar for iPhone with a clear month view and quick entry.">
+  <meta property="og:title" content="CalenFold">
+  <meta property="og:description" content="見やすい月表示と、すばやい予定入力。A clear month view and quick entry for your iPhone calendars.">
   <meta property="og:url" content="https://calenfold.com/">
+  <meta property="og:image" content="https://calenfold.com/images/icon.png">
   <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181715" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("lang"); } catch (e) {}
+      var lang = saved || ((navigator.language || "").toLowerCase().indexOf("ja") === 0 ? "ja" : "en");
+      document.documentElement.lang = lang;
+    })();
+  </script>
   <style>
     :root {
-      --bg: #f7f7f5;
-      --fg: #1c1c1e;
-      --sub: #6e6e73;
-      --accent: #e5484d;
-      --line: #e3e3e0;
+      --paper: #fbf8f3;
+      --paper-2: #f4efe7;
+      --card: #ffffff;
+      --ink: #26231f;
+      --sub: #7a736b;
+      --line: #e9e2d7;
+      --pink: #f2a5ad;
+      --peach: #f7c9a4;
+      --green: #9fc6a5;
+      --blue: #a4c3e6;
+      --yellow: #eed38c;
+      --accent: #3b82d6;
+      --frame: #1d1c1b;
+      --shadow: 0 30px 60px -20px rgba(70, 50, 30, 0.28), 0 12px 24px -12px rgba(70, 50, 30, 0.18);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #111113;
-        --fg: #f2f2f7;
-        --sub: #98989f;
-        --accent: #ff6369;
-        --line: #2c2c2e;
+        --paper: #181715;
+        --paper-2: #201f1c;
+        --card: #24221f;
+        --ink: #f3efe8;
+        --sub: #a39b91;
+        --line: #33302b;
+        --accent: #7fb2f0;
+        --frame: #0b0b0b;
+        --shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6), 0 12px 24px -12px rgba(0, 0, 0, 0.5);
       }
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Helvetica Neue", sans-serif;
-      line-height: 1.6;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Helvetica Neue", "Noto Sans JP", sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
     }
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 48px 24px;
+    /* iOS Safari still pans sideways with hidden alone; clip stops it. */
+    html, body { overflow-x: hidden; }
+    @supports (overflow-x: clip) { html, body { overflow-x: clip; } }
+    main, footer { overflow-x: clip; }
+    html[lang="ja"] .en, html[lang="en"] .ja { display: none !important; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    .top {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: saturate(1.4) blur(14px);
+      -webkit-backdrop-filter: saturate(1.4) blur(14px);
+      background: color-mix(in srgb, var(--paper) 78%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
     }
-    h1 {
-      font-size: clamp(2.5rem, 8vw, 4rem);
-      letter-spacing: -0.03em;
-      margin: 0 0 8px;
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .lang {
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 0.85rem; cursor: pointer;
     }
-    h1 span { color: var(--accent); }
-    .lead { font-size: 1.25rem; margin: 0 0 4px; }
-    .lead { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
-    .ja { font-size: 1.125rem; margin: 0 0 20px; }
-    .desc { color: var(--sub); font-size: 0.95rem; margin: 0 0 32px; }
-    .badge {
-      display: inline-block;
-      align-self: flex-start;
-      padding: 6px 14px;
+
+    .hero { position: relative; padding: 72px 0 40px; text-align: center; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; inset: -120px 0 auto 0; height: 560px; z-index: -1;
+      background:
+        radial-gradient(40% 60% at 20% 30%, color-mix(in srgb, var(--pink) 45%, transparent), transparent 70%),
+        radial-gradient(35% 55% at 80% 20%, color-mix(in srgb, var(--peach) 45%, transparent), transparent 70%),
+        radial-gradient(30% 50% at 60% 70%, color-mix(in srgb, var(--blue) 30%, transparent), transparent 70%);
+      filter: blur(10px);
+    }
+    .app-icon { width: 96px; height: 96px; border-radius: 22px; margin: 0 auto 22px; box-shadow: 0 14px 30px -12px rgba(120, 70, 50, 0.4); }
+    h1 { font-size: clamp(2.6rem, 7vw, 4.2rem); line-height: 1.1; letter-spacing: -0.035em; margin: 0 0 14px; }
+    .tagline { font-size: clamp(1.15rem, 3.2vw, 1.5rem); font-weight: 600; letter-spacing: -0.01em; margin: 0 0 10px; }
+    .intro { color: var(--sub); max-width: 560px; margin: 0 auto 26px; }
+    .soon {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: 999px;
+      background: var(--ink); color: var(--paper); font-size: 0.9rem; font-weight: 600;
+    }
+    .soon svg { width: 16px; height: 16px; }
+    .devices-line { color: var(--sub); font-size: 0.85rem; margin-top: 14px; }
+
+    .phones { display: flex; justify-content: center; align-items: flex-end; margin: 56px auto 0; max-width: 820px; padding-bottom: 30px; }
+    .phone {
+      width: 260px; flex: none;
+      padding: 9px; border-radius: 46px; background: var(--frame);
+      box-shadow: var(--shadow);
+    }
+    .phone img { border-radius: 38px; width: 100%; aspect-ratio: 1320 / 2868; object-fit: cover; background: var(--paper-2); }
+    .phones .phone:nth-child(1) { transform: translateX(46px) rotate(-7deg) scale(0.86); z-index: 1; }
+    .phones .phone:nth-child(2) { z-index: 2; }
+    .phones .phone:nth-child(3) { transform: translateX(-46px) rotate(7deg) scale(0.86); z-index: 1; }
+
+    section { padding: 96px 0; }
+    .eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+    h2 { font-size: clamp(1.8rem, 4.6vw, 2.7rem); line-height: 1.25; letter-spacing: -0.025em; margin: 0 0 16px; }
+    .lead { color: var(--sub); max-width: 620px; margin: 0 0 40px; font-size: 1.05rem; }
+    .center { text-align: center; }
+    .center .lead { margin-left: auto; margin-right: auto; }
+
+    .gallery {
+      display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory;
+      padding: 10px 20px 40px; margin: 0 -20px;
+      scrollbar-width: none;
+    }
+    .gallery::-webkit-scrollbar { display: none; }
+    .gallery figure { margin: 0; scroll-snap-align: center; flex: none; width: 236px; }
+    .gallery .phone { width: 100%; border-radius: 42px; padding: 8px; }
+    .gallery .phone img { border-radius: 35px; }
+    .gallery figcaption { margin-top: 18px; text-align: center; }
+    .gallery figcaption b { display: block; font-size: 1.05rem; }
+    .gallery figcaption span { color: var(--sub); font-size: 0.9rem; }
+    @media (min-width: 1100px) { .gallery { justify-content: center; overflow: visible; } .gallery figure { width: 190px; } }
+
+    .split { display: grid; grid-template-columns: 1fr; gap: 48px; align-items: center; }
+    @media (min-width: 820px) {
+      .split { grid-template-columns: 1.1fr 0.9fr; gap: 72px; }
+      .split.flip .text { order: 2; }
+    }
+    .split .phone { margin: 0 auto; width: 280px; }
+    .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+    .points li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+    .dot { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
+    .dot svg { width: 20px; height: 20px; stroke: var(--ink); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .points b { display: block; }
+    .points span { color: var(--sub); font-size: 0.95rem; }
+    .pink { background: color-mix(in srgb, var(--pink) 45%, transparent); }
+    .green { background: color-mix(in srgb, var(--green) 45%, transparent); }
+    .blue { background: color-mix(in srgb, var(--blue) 45%, transparent); }
+    .yellow { background: color-mix(in srgb, var(--yellow) 50%, transparent); }
+
+    .demo {
+      margin-top: 34px; padding: 18px 20px; border-radius: 18px;
+      background: var(--card); border: 1px solid var(--line);
+      box-shadow: 0 10px 30px -18px rgba(70, 50, 30, 0.35);
+      max-width: 440px;
+    }
+    .demo .typed { font-size: 1.15rem; font-weight: 600; min-height: 1.8em; }
+    .demo .typed::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.15em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+    .demo .parsed { display: flex; gap: 8px; flex-wrap: wrap; min-height: 30px; margin-top: 10px; opacity: 0; transform: translateY(4px); transition: opacity 0.4s, transform 0.4s; }
+    .demo .parsed.show { opacity: 1; transform: none; }
+    .demo .chip { font-size: 0.85rem; padding: 4px 10px; border-radius: 8px; background: var(--paper-2); }
+    .demo .chip.sparkle { background: color-mix(in srgb, var(--blue) 40%, transparent); }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .band { background: var(--paper-2); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .tile { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+    .tile .dot { margin-bottom: 14px; }
+    .tile b { display: block; margin-bottom: 4px; }
+    .tile span { color: var(--sub); font-size: 0.92rem; }
+
+    .tablet { max-width: 520px; margin: 0 auto; padding: 12px; border-radius: 34px; background: var(--frame); box-shadow: var(--shadow); }
+    .tablet img { border-radius: 24px; width: 100%; aspect-ratio: 1050 / 1400; object-fit: cover; }
+
+    .privacy {
+      border-radius: 28px; padding: 48px 32px; text-align: center;
+      background:
+        radial-gradient(60% 80% at 10% 0%, color-mix(in srgb, var(--green) 35%, transparent), transparent 70%),
+        radial-gradient(60% 80% at 90% 100%, color-mix(in srgb, var(--blue) 35%, transparent), transparent 70%),
+        var(--card);
       border: 1px solid var(--line);
-      border-radius: 999px;
-      font-size: 0.875rem;
-      color: var(--sub);
     }
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 20px 24px;
-      text-align: center;
-      font-size: 0.875rem;
-      color: var(--sub);
+    .privacy .shield { width: 56px; height: 56px; margin: 0 auto 18px; stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .privacy p { color: var(--sub); max-width: 560px; margin: 0 auto; }
+
+    footer { border-top: 1px solid var(--line); padding: 32px 0 44px; text-align: center; color: var(--sub); font-size: 0.9rem; }
+    footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 12px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
     }
-    footer a { color: inherit; margin: 0 10px; }
+
+    @media (max-width: 640px) {
+      .hero { padding-top: 48px; }
+      .phones { margin-top: 40px; }
+      .phone { width: 200px; border-radius: 36px; padding: 7px; }
+      .phone img { border-radius: 30px; }
+      .phones .phone { width: 150px; border-radius: 28px; padding: 5px; }
+      .phones .phone img { border-radius: 23px; }
+      .phones .phone:nth-child(1) { transform: translateX(40px) rotate(-7deg) scale(0.82); }
+      .phones .phone:nth-child(3) { transform: translateX(-40px) rotate(7deg) scale(0.82); }
+      section { padding: 72px 0; }
+      .split .phone { width: 240px; }
+      .privacy { padding: 40px 22px; }
+    }
   </style>
 </head>
 <body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="images/icon.png" alt="">CalenFold</a>
+      <button class="lang" type="button" id="lang"><span class="ja">English</span><span class="en">日本語</span></button>
+    </div>
+  </header>
+
   <main>
-    <h1>Calen<span>fold</span></h1>
-    <p class="lead">Your calendar, unfolded.</p>
-    <p class="ja">予定を重ねて、ひと目で</p>
-    <p class="desc">A simple, fast calendar for iPhone.<br>シンプルで軽快な iPhone 用カレンダーアプリ</p>
-    <span class="badge">Coming soon to the App Store / 近日公開</span>
+    <div class="hero">
+      <div class="wrap">
+        <img class="app-icon" src="images/icon.png" alt="CalenFold">
+        <h1>CalenFold</h1>
+        <p class="tagline"><span class="ja">見やすい月表示と、すばやい予定入力</span><span class="en">A clear month view. Quick entry.</span></p>
+        <p class="intro">
+          <span class="ja">iPhone に入っているカレンダーを、もっと見やすく、もっと使いやすく。iCloud や Google のカレンダーをそのまま使えます。</span>
+          <span class="en">The calendars already on your iPhone, clearer and quicker to use. Works with iCloud, Google and every calendar you have set up.</span>
+        </p>
+        <span class="soon">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3.1 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.7-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/></svg>
+          <span class="ja">App Store で近日公開</span><span class="en">Coming soon to the App Store</span>
+        </span>
+        <p class="devices-line"><span class="ja">iPhone・iPad / iOS 16 以降</span><span class="en">iPhone and iPad / iOS 16 or later</span></p>
+
+        <div class="phones" aria-hidden="true">
+          <div class="phone"><img class="ja" src="images/2-week-ja.jpg" alt=""><img class="en" src="images/2-week-en.jpg" alt=""></div>
+          <div class="phone"><img class="ja" src="images/1-month-ja.jpg" alt=""><img class="en" src="images/1-month-en.jpg" alt=""></div>
+          <div class="phone"><img class="ja" src="images/7-widgets-ja.jpg" alt=""><img class="en" src="images/7-widgets-en.jpg" alt=""></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="views">
+      <div class="wrap center reveal">
+        <p class="eyebrow"><span class="ja">5つの表示</span><span class="en">Views</span></p>
+        <h2><span class="ja">見たい形に、ワンタップで</span><span class="en">The view you need, one tap away</span></h2>
+        <p class="lead">
+          <span class="ja">月・週・日・リストを下のボタンですぐ切り替え。上の年月をタップすると、1年分を一覧できます。</span>
+          <span class="en">Switch between month, week, day and list from the bottom bar. Tap the month title for the whole year.</span>
+        </p>
+      </div>
+      <div class="wrap">
+        <div class="gallery reveal">
+          <figure>
+            <div class="phone"><img class="ja" loading="lazy" src="images/1-month-ja.jpg" alt="月表示"><img class="en" loading="lazy" src="images/1-month-en.jpg" alt="Month view"></div>
+            <figcaption><b><span class="ja">月</span><span class="en">Month</span></b><span><span class="ja">予定を色で塗り分け、名前がなるべく切れないように</span><span class="en">Events in their colors, titles kept whole</span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img class="ja" loading="lazy" src="images/3-vertical-ja.jpg" alt="縦スクロール"><img class="en" loading="lazy" src="images/3-vertical-en.jpg" alt="Vertical view"></div>
+            <figcaption><b><span class="ja">縦スクロール</span><span class="en">Vertical</span></b><span><span class="ja">週がつながって流れる。ピンチで高さを変更</span><span class="en">Weeks flow on; pinch to resize</span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img class="ja" loading="lazy" src="images/2-week-ja.jpg" alt="週表示"><img class="en" loading="lazy" src="images/2-week-en.jpg" alt="Week view"></div>
+            <figcaption><b><span class="ja">週・日</span><span class="en">Week and Day</span></b><span><span class="ja">7日・5日・3日をワンタップで。時間の流れで確認</span><span class="en">7, 5 or 3 days, laid out by time</span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img class="ja" loading="lazy" src="images/4-list-ja.jpg" alt="リスト"><img class="en" loading="lazy" src="images/4-list-en.jpg" alt="List view"></div>
+            <figcaption><b><span class="ja">リスト</span><span class="en">List</span></b><span><span class="ja">毎日の予定を一覧で</span><span class="en">Every day with its events</span></span></figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img class="ja" loading="lazy" src="images/5-year-ja.jpg" alt="年表示"><img class="en" loading="lazy" src="images/5-year-en.jpg" alt="Year view"></div>
+            <figcaption><b><span class="ja">年</span><span class="en">Year</span></b><span><span class="ja">予定のある日に印。タップでその月へ</span><span class="en">Dots on busy days; tap to jump</span></span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="entry" class="band">
+      <div class="wrap split">
+        <div class="text reveal">
+          <p class="eyebrow"><span class="ja">すばやい入力</span><span class="en">Quick entry</span></p>
+          <h2><span class="ja">打つだけで、<br>日時まで入る</span><span class="en">Just type.<br>The date fills itself in.</span></h2>
+          <ul class="points">
+            <li><div class="dot blue"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div>
+              <div><b><span class="ja">スマート入力</span><span class="en">Smart input</span></b><span><span class="ja">「明日15時 会議」「12/3 19:00 食事会」のように書くと、日時を読み取ります。</span><span class="en">Write "Tomorrow 15:00 Meeting" or "12/3 19:00 Dinner" and the date and time are read for you.</span></span></div></li>
+            <li><div class="dot pink"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></svg></div>
+              <div><b><span class="ja">ダブルタップで新規</span><span class="en">Double tap to add</span></b><span><span class="ja">日付や時間の場所をダブルタップするだけで、その日時の予定を作れます。</span><span class="en">Double tap a day, or a time in the week view, to start an event right there.</span></span></div></li>
+            <li><div class="dot green"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2.5"/><path d="M9 20h8.5a2.5 2.5 0 0 0 2.5-2.5V9"/></svg></div>
+              <div><b><span class="ja">テンプレートとドラッグ</span><span class="en">Templates and dragging</span></b><span><span class="ja">よく使う予定はワンタップで。長押しすればドラッグで移動やコピーも。</span><span class="en">Frequent events in one tap. Long press to move or copy by dragging.</span></span></div></li>
+          </ul>
+          <div class="demo" aria-hidden="true">
+            <div class="typed" id="typed"></div>
+            <div class="parsed" id="parsed"></div>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="phone"><img class="ja" loading="lazy" src="images/6-new-ja.jpg" alt="新規予定の画面"><img class="en" loading="lazy" src="images/6-new-en.jpg" alt="New event screen"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="widgets">
+      <div class="wrap split flip">
+        <div class="text reveal">
+          <p class="eyebrow"><span class="ja">ウィジェットと通知</span><span class="en">Widgets and notifications</span></p>
+          <h2><span class="ja">ホーム画面に、<br>静かになじむ</span><span class="en">Quietly at home<br>on your Home Screen</span></h2>
+          <ul class="points">
+            <li><div class="dot yellow"><svg viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 8.5 4.3 4.3 0 0 1 17 17z"/></svg></div>
+              <div><b><span class="ja">天気と時計</span><span class="en">Weather and clock</span></b><span><span class="ja">選んだ都市の天気と、大きな時計、今週の日付をひとつに。</span><span class="en">The weather for your city, a large clock and this week, together.</span></span></div></li>
+            <li><div class="dot blue"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg></div>
+              <div><b><span class="ja">背景写真に合うミニマルなスタイル</span><span class="en">A minimal style for your wallpaper</span></b><span><span class="ja">今日の予定、7日間、日付など。ロック画面のウィジェットにも対応。</span><span class="en">Today, the next 7 days, the date and more. Lock Screen widgets too.</span></span></div></li>
+            <li><div class="dot pink"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></div>
+              <div><b><span class="ja">朝と夜のまとめ通知</span><span class="en">Morning and evening summaries</span></b><span><span class="ja">朝に今日の予定、夜に明日の予定をひとつの通知で。アイコンに日付や件数も。</span><span class="en">Today's events each morning, tomorrow's each evening. The icon can show the date or the count.</span></span></div></li>
+          </ul>
+        </div>
+        <div class="reveal">
+          <div class="phone"><img class="ja" loading="lazy" src="images/7-widgets-ja.jpg" alt="ウィジェット"><img class="en" loading="lazy" src="images/7-widgets-en.jpg" alt="Widgets"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="more" class="band">
+      <div class="wrap">
+        <div class="center reveal">
+          <p class="eyebrow"><span class="ja">そのほか</span><span class="en">And more</span></p>
+          <h2><span class="ja">毎日使うための、細やかな機能</span><span class="en">Small touches for every day</span></h2>
+          <p class="lead"><span class="ja">設定しなくても気持ちよく使えるように。必要な人には、選べる項目を。</span><span class="en">Works well without setup, with choices for those who want them.</span></p>
+        </div>
+        <div class="grid reveal">
+          <div class="tile"><div class="dot pink"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></div><b><span class="ja">祝日と六曜</span><span class="en">Holidays</span></b><span><span class="ja">日本の祝日を内蔵。海外の祝日カレンダーや六曜にも対応。</span><span class="en">Japanese holidays built in, and holiday calendars for your country from iOS.</span></span></div>
+          <div class="tile"><div class="dot green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg></div><b><span class="ja">リマインダー</span><span class="en">Reminders</span></b><span><span class="ja">期日のあるリマインダーをカレンダーに表示して、その場で完了に。</span><span class="en">Reminders with a due date appear in the calendar; mark them done right there.</span></span></div>
+          <div class="tile"><div class="dot blue"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></div><b><span class="ja">検索</span><span class="en">Search</span></b><span><span class="ja">過去や先の予定も、キーワードですぐに見つかります。</span><span class="en">Find past and future events by keyword.</span></span></div>
+          <div class="tile"><div class="dot yellow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z"/></svg></div><b><span class="ja">テーマとアイコン</span><span class="en">Themes and icons</span></b><span><span class="ja">テーマカラーとアプリアイコンを選べます。ライト・ダークにも対応。</span><span class="en">Choose a theme color and an app icon. Light and dark appearance.</span></span></div>
+          <div class="tile"><div class="dot pink"><svg viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></div><b><span class="ja">Siri とショートカット</span><span class="en">Siri and Shortcuts</span></b><span><span class="ja">声やショートカットから予定を追加。ほかのアプリの文章を共有して予定にも。</span><span class="en">Add events by voice or Shortcuts, or share text from other apps.</span></span></div>
+          <div class="tile"><div class="dot green"><svg viewBox="0 0 24 24"><path d="M5 10v4h3l4 4V6L8 10z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg></div><b><span class="ja">音と手ざわり</span><span class="en">Sound and feel</span></b><span><span class="ja">ページをめくる音や軽い振動で、操作がわかりやすく。</span><span class="en">Soft clicks and light haptics as you turn pages and switch views.</span></span></div>
+          <div class="tile"><div class="dot blue"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 17v2h14v-2"/></svg></div><b><span class="ja">バックアップ</span><span class="en">Backup</span></b><span><span class="ja">設定やテンプレートをファイルに保存して、機種変更でも安心。</span><span class="en">Save settings and templates to a file for a new iPhone.</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="devices">
+      <div class="wrap split">
+        <div class="text reveal">
+          <p class="eyebrow"><span class="ja">対応機種</span><span class="en">Devices</span></p>
+          <h2><span class="ja">iPhone も、iPad も</span><span class="en">iPhone and iPad</span></h2>
+          <p class="lead" style="margin-bottom:0">
+            <span class="ja">大きな画面では、タップした日の予定が月の横に並びます。折りたたみの iPhone では、閉じても開いても、そのまま続きを使えます。</span>
+            <span class="en">On larger screens the day you tap opens beside the month. On a foldable iPhone, carry on whether it is folded or open.</span>
+          </p>
+        </div>
+        <div class="reveal">
+          <div class="tablet"><img class="ja" loading="lazy" src="images/ipad-month-ja.jpg" alt="iPad の月表示"><img class="en" loading="lazy" src="images/ipad-month-en.jpg" alt="Month view on iPad"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" style="padding-top:0">
+      <div class="wrap reveal">
+        <div class="privacy">
+          <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h2><span class="ja">データは集めません</span><span class="en">Nothing is collected</span></h2>
+          <p>
+            <span class="ja">予定は iPhone の中だけで扱い、外部に送ることはありません。アカウント登録も広告もありません。天気ウィジェットは、選んだ都市の位置だけを天気予報のために送ります。</span>
+            <span class="en">Your events stay on your iPhone and are never sent anywhere. No accounts, no ads. The weather widget sends only the position of the city you choose, to get the forecast.</span>
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
+
   <footer>
-    <a href="/support/">サポート / Support</a>
-    <a href="/privacy/">プライバシーポリシー / Privacy Policy</a>
-    <a href="https://x.com/calenfold">X</a>
-    <div>&copy; 2026 Calenfold</div>
+    <div class="wrap">
+      <nav>
+        <a href="/support/"><span class="ja">サポート</span><span class="en">Support</span></a>
+        <a href="/privacy/"><span class="ja">プライバシーポリシー</span><span class="en">Privacy Policy</span></a>
+      </nav>
+      <div>&copy; 2026 CalenFold</div>
+    </div>
   </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      document.getElementById("lang").addEventListener("click", function () {
+        var next = root.lang === "ja" ? "en" : "ja";
+        root.lang = next;
+        try { localStorage.setItem("lang", next); } catch (e) {}
+        restartDemo();
+      });
+
+      var reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+        }, { rootMargin: "0px 0px -10% 0px" });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add("in"); });
+      }
+
+      // Inputs the app's smart input really reads.
+      var samples = {
+        ja: [["明日15時 会議", ["明日", "15:00 - 16:00", "会議"]], ["12/3 19:00 食事会", ["12月3日", "19:00 - 20:00", "食事会"]], ["あさって 終日 旅行", ["あさって", "終日", "旅行"]]],
+        en: [["Tomorrow 15:00 Meeting", ["Tomorrow", "15:00 - 16:00", "Meeting"]], ["12/3 19:00 Dinner", ["Dec 3", "19:00 - 20:00", "Dinner"]], ["Tomorrow all day Trip", ["Tomorrow", "All day", "Trip"]]]
+      };
+      var typed = document.getElementById("typed"), parsed = document.getElementById("parsed");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var timer = null, index = 0;
+
+      function show(sample) {
+        parsed.innerHTML = "";
+        sample[1].forEach(function (text, i) {
+          var chip = document.createElement("span");
+          chip.className = "chip" + (i < 2 ? " sparkle" : "");
+          chip.textContent = text;
+          parsed.appendChild(chip);
+        });
+        parsed.classList.add("show");
+      }
+      function run() {
+        var list = samples[root.lang] || samples.ja;
+        var sample = list[index % list.length];
+        index++;
+        parsed.classList.remove("show");
+        if (reduce) { typed.textContent = sample[0]; show(sample); timer = setTimeout(run, 3500); return; }
+        var chars = Array.from(sample[0]), n = 0;
+        typed.textContent = "";
+        (function step() {
+          if (n < chars.length) { typed.textContent += chars[n++]; timer = setTimeout(step, 110); return; }
+          timer = setTimeout(function () { show(sample); timer = setTimeout(run, 2600); }, 350);
+        })();
+      }
+      function restartDemo() { clearTimeout(timer); index = 0; run(); }
+      run();
+    })();
+  </script>
 </body>
 </html>
